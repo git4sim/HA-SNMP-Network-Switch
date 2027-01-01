@@ -94,6 +94,19 @@ def test_get_vlans_maps_base_port_to_ifindex():
     assert 1001 in result["ports"]
 
 
+def test_get_vlans_skips_ports_without_ifindex():
+    tables = {
+        NAME: {f"{NAME}.10": "Trusted"},
+        EGRESS: {f"{EGRESS}.10": "c0"},  # base ports 1 and 2
+        UNTAG: {f"{UNTAG}.10": "c0"},
+        PVID: {f"{PVID}.1": "10", f"{PVID}.2": "10"},
+        BASEMAP: {f"{BASEMAP}.1": "1001"},  # no ifIndex for base port 2
+    }
+    result = run(vlan_client(tables).get_vlans())
+    assert result["vlans"][10]["untagged_ports"] == [1001]
+    assert set(result["ports"]) == {1001}
+
+
 def test_get_vlans_empty_when_unsupported():
     assert run(vlan_client({}).get_vlans()) == {"vlans": {}, "ports": {}}
 
@@ -139,6 +152,11 @@ def test_vlan_sensors_created():
     assert sorted(e._if_index for e in added if isinstance(e, sensor.SNMPPortVlanSensor)) == [1, 5, 13]
 
 
+def test_only_port_vlan_sensors_are_disabled_by_default():
+    assert sensor.SNMPPortVlanSensor._attr_entity_registry_enabled_default is False
+    assert "_attr_entity_registry_enabled_default" not in vars(sensor.SNMPVlanSensor)
+
+
 def test_no_vlan_sensors_without_data():
     coord = entity_coordinator()
     added = []
@@ -161,6 +179,7 @@ def test_port_vlan_sensor_state_and_attributes():
     s = sensor.SNMPPortVlanSensor(coord, entry(), 13)
     assert s.native_value == "1 DEFAULT_VLAN_1; tagged: 40"
     attrs = s.extra_state_attributes
+    assert attrs["alias"] == "Z2"
     assert attrs["pvid"] == 1
     assert attrs["untagged_vlans"] == ["1 DEFAULT_VLAN_1"]
     assert attrs["tagged_vlans"] == ["40 Cameras"]

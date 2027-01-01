@@ -62,7 +62,7 @@ def test_settings_form_has_no_credential_fields(data):
     kind, kw = run(make_flow(data).async_step_settings())
     keys = schema_keys(kw)
     assert kind == "form" and kw["step_id"] == "settings"
-    assert {"scan_interval", "port", "name"} <= keys
+    assert {"scan_interval", "port", "name", "use_port_names"} <= keys
     assert not keys & {
         "community_read", "community_write", "v3_username", "v3_auth_key", "v3_priv_key",
     }

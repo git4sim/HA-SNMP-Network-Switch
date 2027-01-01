@@ -358,8 +358,10 @@ class SNMPPortVlanSensor(SNMPBaseSensor):
 
     State is the native (untagged) VLAN plus the tagged VLAN ids, e.g.
     "1 DEFAULT_VLAN_1; tagged: 10, 30, 35". Full names are in the attributes.
+    Disabled by default: it adds one entity per port.
     """
 
+    _attr_entity_registry_enabled_default = False
     _attr_translation_key = "port_vlan"
     _attr_icon = "mdi:lan"
 
@@ -389,6 +391,7 @@ class SNMPPortVlanSensor(SNMPBaseSensor):
             return {}
         vlans = self.coordinator.get_vlans()
         return {
+            **(super().extra_state_attributes or {}),
             "pvid": info.get("pvid"),
             "untagged_vlans": [_vlan_label(vlans, v) for v in info["untagged"]],
             "tagged_vlans": [_vlan_label(vlans, v) for v in info["tagged"]],

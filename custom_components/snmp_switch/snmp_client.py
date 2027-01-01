@@ -592,12 +592,14 @@ class SNMPSwitchClient:
         return await self.set_integer(
             f"{OID_POE_PORT_ADMIN_ENABLE}.{group}.{port_index}", 1 if enable else 2
         )
+
     async def get_vlans(self) -> dict[str, Any]:
         """Read VLANs (Q-BRIDGE-MIB). Empty dicts if the switch has none.
 
         Returns {"vlans": {vlan_id: {name, tagged_ports, untagged_ports}},
                  "ports": {ifIndex: {pvid, untagged, tagged}}}
-        with ports expressed as ifIndex values.
+        with ports expressed as ifIndex values. Bridge ports the switch gives
+        no ifIndex for are left out: guessing would show a VLAN on a wrong port.
         """
         names = await self.walk(OID_VLAN_STATIC_NAME)
         egress = await self.walk(OID_VLAN_STATIC_EGRESS, raw_octets=True)
@@ -633,8 +635,9 @@ class SNMPSwitchClient:
             for byte_i, byte in enumerate(data):
                 for bit in range(8):
                     if byte & (0x80 >> bit):
-                        base = byte_i * 8 + bit + 1
-                        ports.add(base_to_if.get(base, base))
+                        if_index = base_to_if.get(byte_i * 8 + bit + 1)
+                        if if_index is not None:
+                            ports.add(if_index)
             return ports
 
         egress_m = {_last(o): v for o, v in egress.items()}
@@ -655,13 +658,13 @@ class SNMPSwitchClient:
 
         ports: dict[int, dict[str, Any]] = {}
         for oid, val in pvids.items():
-            base = _last(oid)
+            if_index = base_to_if.get(_last(oid))
             try:
                 pvid = int(val)
             except (ValueError, TypeError):
                 pvid = None
-            if base is not None:
-                ports.setdefault(base_to_if.get(base, base), {})["pvid"] = pvid or None
+            if if_index is not None:
+                ports.setdefault(if_index, {})["pvid"] = pvid or None
         for vid, info in vlans.items():
             for idx in info["untagged_ports"]:
                 ports.setdefault(idx, {}).setdefault("untagged", []).append(vid)
