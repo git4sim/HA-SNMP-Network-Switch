@@ -76,11 +76,25 @@
   "options": {
     "step": {
       "init": {
-        "title": "SNMP Switch Optionen",
+        "title": "SNMP-Switch-Optionen",
+        "description": "Einstellungen und SNMP-Zugangsdaten sind getrennt, sodass das Ändern einer Einstellung die Zugangsdaten nicht berührt.",
+        "menu_options": {
+          "settings": "Einstellungen",
+          "credentials": "SNMP-Zugangsdaten"
+        }
+      },
+      "settings": {
+        "title": "Einstellungen",
         "data": {
           "scan_interval": "Abfrageintervall (Sekunden)",
+          "use_port_names": "Portname aus der Switch-Konfiguration als Port-Beschreibung verwenden",
           "port": "SNMP Port",
-          "name": "Gerätename (leer = automatisch aus sysName)",
+          "name": "Gerätename (leer = automatisch aus sysName)"
+        }
+      },
+      "credentials": {
+        "title": "SNMP-Zugangsdaten",
+        "data": {
           "community_read": "Community String (Lesen)",
           "community_write": "Community String (Schreiben, optional)",
           "v3_username": "Benutzername (USM Security Name)",
@@ -110,6 +124,8 @@
         "name": "{port_name} PoE-Status",
         "state": { "disabled": "Deaktiviert", "searching": "Suche", "delivering_power": "Liefert Strom", "fault": "Fehler", "test": "Test", "other_fault": "Anderer Fehler", "unknown": "Unbekannt" }
       },
+      "port_vlan": { "name": "{port_name} VLAN" },
+      "vlan": { "name": "VLAN {vlan_id}" },
       "port_rx": { "name": "{port_name} RX" },
       "port_tx": { "name": "{port_name} TX" },
       "port_rx_errors": { "name": "{port_name} RX-Fehler" },
