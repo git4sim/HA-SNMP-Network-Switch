@@ -86,7 +86,10 @@
       "settings": {
         "title": "Settings",
         "data": {
-          "scan_interval": "Poll interval (seconds)"
+          "scan_interval": "Poll interval (seconds)",
+          "port": "SNMP Port",
+          "name": "Device name (empty = auto-detect from sysName)",
+          "use_port_names": "Use the port name from the switch config as the port Description"
         }
       },
       "credentials": {

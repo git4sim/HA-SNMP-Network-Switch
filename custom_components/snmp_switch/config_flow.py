@@ -18,6 +18,7 @@ from .const import (
     CONF_COMMUNITY_READ,
     CONF_COMMUNITY_WRITE,
     CONF_SCAN_INTERVAL,
+    CONF_USE_PORT_NAMES,
     CONF_SNMP_VERSION,
     CONF_V3_AUTH_KEY,
     CONF_V3_AUTH_PROTOCOL,
@@ -422,6 +423,8 @@ class SNMPSwitchOptionsFlow(config_entries.OptionsFlow):
                 vol.All(int, vol.Range(min=1, max=65535)),
             vol.Optional(CONF_NAME,
                 default=current.get(CONF_NAME, "")): str,
+            vol.Optional(CONF_USE_PORT_NAMES,
+                default=current.get(CONF_USE_PORT_NAMES, False)): bool,
         })
         return self.async_show_form(step_id="settings", data_schema=schema)
 
